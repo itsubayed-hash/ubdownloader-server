@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UB Downloader — ভিডিও ডাউনলোডার</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,'Segoe UI',sans-serif;background:#070d1a;color:#eaf2ff;min-height:100vh}
+  .wrap{max-width:640px;margin:0 auto;padding:18px 14px 48px}
+  header{text-align:center;padding:14px 0 6px}
+  .logo{font-size:44px;line-height:1}
+  h1{font-size:25px;margin:8px 0 2px;background:linear-gradient(90deg,#38e1ff,#8b7bff);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .sub{color:#93a7c4;font-size:14px;margin:0}
+  .card{background:#101a2e;border:1px solid #22304f;border-radius:18px;padding:16px;margin-top:16px}
+  label{font-size:13px;color:#9db4d8;font-weight:700;letter-spacing:.4px}
+  .urlrow{display:flex;gap:8px;margin-top:8px}
+  input[type=url],textarea{width:100%;background:#0a1322;border:1px solid #2a3d63;color:#fff;border-radius:12px;padding:13px;font-size:16px;outline:none}
+  input[type=url]:focus,textarea:focus{border-color:#38e1ff}
+  textarea{min-height:92px;font-family:ui-monospace,monospace;font-size:12px;resize:vertical}
+  button{border:none;border-radius:12px;padding:13px 16px;font-size:15px;font-weight:800;cursor:pointer}
+  button:disabled{opacity:.55;cursor:wait}
+  .btn-main{background:linear-gradient(135deg,#38e1ff,#8b7bff);color:#081120;flex:1}
+  .btn-ghost{background:#1b2a47;color:#cfe2ff}
+  .btn-danger{background:#3a1626;color:#ffb3c8}
+  .row{display:flex;gap:8px;margin-top:10px}
+  .hint{color:#7f96ba;font-size:12.5px;line-height:1.55;margin-top:8px}
+  .qualities{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+  .q{position:relative}
+  .q input{position:absolute;opacity:0;pointer-events:none}
+  .q span{display:block;text-align:center;background:#0a1322;border:1.5px solid #2a3d63;border-radius:12px;padding:12px 6px;font-weight:800;font-size:14.5px;cursor:pointer}
+  .q small{display:block;font-weight:400;color:#8aa3c7;font-size:11.5px;margin-top:2px}
+  .q input:checked+span{border-color:#38e1ff;background:#12314d;color:#bffcff}
+  #probeCard{display:none;margin-top:14px;background:#0a1322;border:1px solid #22304f;border-radius:14px;padding:12px}
+  #probeCard img{width:100%;border-radius:10px;display:none}
+  #probeTitle{font-weight:800;font-size:16px;margin:8px 0 4px;line-height:1.4}
+  .meta{color:#9db4d8;font-size:13px}
+  .badge{display:inline-block;background:#1b2a47;color:#bfe9ff;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:800;margin-right:6px}
+  #progressWrap{display:none;margin-top:14px}
+  .barbg{background:#0a1322;border:1px solid #2a3d63;border-radius:999px;height:16px;overflow:hidden}
+  #bar{background:linear-gradient(90deg,#38e1ff,#8b7bff);height:100%;width:0%;transition:width .4s}
+  #progText{font-size:13px;color:#bcd2f5;margin-top:7px;word-break:break-all}
+  .msg{display:none;border-radius:12px;padding:12px 14px;margin-top:12px;font-size:14.5px;line-height:1.55}
+  .msg.err{display:block;background:#33121f;border:1px solid #7a2b45;color:#ffd3df}
+  .msg.ok{display:block;background:#0e2f27;border:1px solid #1f6b4a;color:#c9ffe9}
+  .msg details{margin-top:6px;color:#f0a8bb;font-size:12px}
+  .fileitem{display:flex;gap:10px;align-items:center;background:#0a1322;border:1px solid #22304f;border-radius:12px;padding:11px 12px;margin-top:8px}
+  .fname{flex:1;min-width:0}
+  .fname b{display:block;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .fname span{color:#8aa3c7;font-size:12px}
+  .dlbtn{background:linear-gradient(135deg,#38e1ff,#8b7bff);color:#081120;text-decoration:none;font-weight:800;border-radius:10px;padding:9px 13px;font-size:13.5px;white-space:nowrap}
+  .delbtn{background:#1b2a47;color:#ffb3c8;padding:9px 11px;font-size:13px}
+  details.card summary{cursor:pointer;font-weight:800;font-size:15px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo">⬇️</div>
+    <h1>UB Downloader</h1>
+    <p class="sub">YouTube • Facebook • Instagram ভিডিও ডাউনলোড করুন অডিওসহ</p>
+  </header>
+
+  <div class="card">
+    <label for="url">ভিডিওর লিংক পেস্ট করুন</label>
+    <div class="urlrow">
+      <input type="url" id="url" placeholder="https://youtube.com/watch?v=... বা facebook / instagram লিংক" autocomplete="off">
+      <button class="btn-ghost" id="pasteBtn" type="button">📋 Paste</button>
+    </div>
+    <div class="row">
+      <button class="btn-ghost" id="probeBtn" type="button">🔍 Video Dekho</button>
+      <button class="btn-main" id="downloadBtn" type="button">⬇️ Download</button>
+    </div>
+    <div id="probeCard">
+      <img id="probeThumb" alt="">
+      <div id="probeTitle"></div>
+      <div class="meta"><span class="badge" id="probePlatform"></span><span id="probeMeta"></span></div>
+    </div>
+    <div id="progressWrap">
+      <div class="barbg"><div id="bar"></div></div>
+      <div id="progText"></div>
+      <div class="row"><button class="btn-danger" id="cancelBtn" type="button">✖ Download Bondho Koro</button></div>
+    </div>
+    <div class="msg" id="msg"></div>
+  </div>
+
+  <div class="card">
+    <label>কোন কোয়ালিটি ডাউনলোড হবে?</label>
+    <div class="qualities">
+      <label class="q"><input type="radio" name="quality" value="best" checked><span>Best Video<small>সাউন্ডসহ • সবচেয়ে ভালো</small></span></label>
+      <label class="q"><input type="radio" name="quality" value="720"><span>720p<small>ভালো মান • মাঝারি সাইজ</small></span></label>
+      <label class="q"><input type="radio" name="quality" value="480"><span>480p<small>ছোট সাইজ • দ্রুত</small></span></label>
+      <label class="q"><input type="radio" name="quality" value="mp3"><span>🎵 Audio MP3<small>শুধু শব্দ</small></span></label>
+    </div>
+    <p class="hint">খুব বড় ভিডিও হলে 480p নিলে জায়গা কম লাগবে আর তাড়াতাড়ি হবে। ডাউনলোড শেষ হলে ফাইলটা phone এর <b>Download/UBDownloader</b> folder এই থাকবে।</p>
+  </div>
+
+  <div class="card">
+    <div style="display:flex;align-items:center;justify-content:space-between">
+      <b style="font-size:16px">📂 Amar Download Kora Video</b>
+      <button class="btn-ghost" id="refreshFilesBtn" type="button" style="padding:8px 12px;font-size:13px">↻ Refresh</button>
+    </div>
+    <div id="filesList"><p class="hint">Loading...</p></div>
+  </div>
+
+  <details class="card">
+    <summary>🔐 Cookies (Facebook/Instagram login লাগলে)</summary>
+    <p class="hint">কিছু Facebook/Instagram ভিডিওতে login ছাড়া download হয় না। তখন নিজের browser থেকে cookies.txt export করে এখানে বসাতে হয়।<br>
+    <span id="cookiesStatus">Cookies save করা নেই।</span></p>
+    <textarea id="cookiesText" placeholder="cookies.txt এর পুরো content এখানে paste করুন (শুধু তোমার নিজের account এর)"></textarea>
+    <div class="row"><button class="btn-main" id="saveCookiesBtn" type="button">Cookies Save Koro</button></div>
+    <p class="hint">Cookies শুধু এই phone এর server এই থাকে, কারো কাছে পাঠানো হয় না।</p>
+  </details>
+
+  <p class="hint" style="text-align:center;padding:0 10px">শুধু নিজের বা permission থাকা ভিডিও download করুন। অন্যের copyright video share করা ঠিক নয়।</p>
+</div>
+
+<script>
+const $ = s => document.querySelector(s);
+const urlInput = $('#url'), msg = $('#msg');
+let pollTimer = null, currentJob = null;
+
+function showMsg(text, ok, detail) {
+  msg.className = 'msg ' + (ok ? 'ok' : 'err');
+  msg.textContent = text;
+  if (detail) {
+    const d = document.createElement('details');
+    const s = document.createElement('summary'); s.textContent = 'বিস্তারিত দেখো';
+    const pre = document.createElement('pre'); pre.style.whiteSpace = 'pre-wrap'; pre.textContent = detail;
+    d.appendChild(s); d.appendChild(pre); msg.appendChild(d);
+  }
+}
+function clearMsg(){ msg.className = 'msg'; msg.textContent = ''; msg.style.display = 'none'; }
+function platformOf(url){
+  try {
+    const h = new URL(url).hostname.toLowerCase();
+    if (h.includes('youtube') || h === 'youtu.be') return '🔴 YouTube';
+    if (h.includes('facebook') || h === 'fb.watch') return '🔵 Facebook';
+    if (h.includes('instagram')) return '📸 Instagram';
+    if (h.includes('tiktok')) return '🎵 TikTok';
+    return '🌐 Website';
+  } catch(e){ return '🌐 Website'; }
+}
+function fmtDur(sec){
+  if (!sec) return '';
+  sec = Math.round(sec);
+  const h = Math.floor(sec/3600), m = Math.floor(sec%3600/60), s = sec%60;
+  return (h ? h+':'+String(m).padStart(2,'0') : m) + ':' + String(s).padStart(2,'0');
+}
+function fmtSize(b){
+  if (!b) return '—';
+  if (b > 1048576) return (b/1048576).toFixed(1) + ' MB';
+  return Math.round(b/1024) + ' KB';
+}
+async function api(path, opts){
+  const r = await fetch(path, Object.assign({headers:{'Content-Type':'application/json'}}, opts||{}));
+  let data = null;
+  try { data = await r.json(); } catch(e){}
+  if (!r.ok) throw new Error((data && (data.error || '')) || ('HTTP '+r.status));
+  return data;
+}
+async function probe(){
+  const url = urlInput.value.trim();
+  if (!url){ showMsg('আগে ভিডিওর লিংক paste করুন।', false); return; }
+  clearMsg();
+  const btn = $('#probeBtn'); btn.disabled = true; btn.textContent = '🔍 Dekhchi...';
+  try {
+    const d = await api('/api/probe', {method:'POST', body: JSON.stringify({url})});
+    $('#probeCard').style.display = 'block';
+    const img = $('#probeThumb');
+    if (d.thumbnail && d.thumbnail.startsWith('http')){ img.src = d.thumbnail; img.style.display = 'block'; }
+    else img.style.display = 'none';
+    $('#probeTitle').textContent = d.title || '';
+    $('#probePlatform').textContent = platformOf(d.webpage_url || url);
+    const parts = [];
+    if (d.uploader) parts.push(d.uploader);
+    if (d.duration) parts.push('⏱ ' + fmtDur(d.duration));
+    if (d.max_height) parts.push('সর্বোচ্চ ' + d.max_height + 'p');
+    $('#probeMeta').textContent = parts.join(' • ');
+  } catch(e){
+    $('#probeCard').style.display = 'none';
+    showMsg(e.message || 'Video info ante parini.', false);
+  } finally { btn.disabled = false; btn.textContent = '🔍 Video Dekho'; }
+}
+function stopPoll(){ if (pollTimer){ clearInterval(pollTimer); pollTimer = null; } }
+async function pollJob(id){
+  try {
+    const j = await api('/api/job/' + id);
+    const bar = $('#bar'), txt = $('#progText');
+    if (j.progress != null){ bar.style.width = Math.min(100, j.progress) + '%'; }
+    txt.textContent = (j.progress != null ? Math.round(j.progress) + '% — ' : '') + (j.log || j.status || '');
+    if (j.status === 'done'){
+      stopPoll();
+      $('#cancelBtn').style.display = 'none';
+      bar.style.width = '100%';
+      let text = '✅ Download sesh! File ta niche Download button theke phone e save koro, othoba Download/UBDownloader folder ei ache.';
+      showMsg(text, true);
+      loadFiles();
+    } else if (j.status === 'error'){
+      stopPoll();
+      $('#cancelBtn').style.display = 'none';
+      showMsg(j.error || 'Download fail hoyeche.', false, j.detail);
+    }
+  } catch(e){
+    stopPoll();
+    showMsg('Download status ante parini: ' + e.message, false);
+  }
+}
+async function startDownload(){
+  const url = urlInput.value.trim();
+  if (!url){ showMsg('আগে ভিডিওর লিংক paste করুন।', false); return; }
+  clearMsg(); stopPoll();
+  const quality = document.querySelector('input[name=quality]:checked').value;
+  const btn = $('#downloadBtn'); btn.disabled = true; btn.textContent = '⏳ Suru hocche...';
+  try {
+    const d = await api('/api/download', {method:'POST', body: JSON.stringify({url, quality})});
+    currentJob = d.id;
+    $('#progressWrap').style.display = 'block';
+    $('#cancelBtn').style.display = '';
+    $('#bar').style.width = '0%';
+    $('#progText').textContent = 'Download suru hocche...';
+    pollTimer = setInterval(() => pollJob(d.id), 1000);
+    pollJob(d.id);
+  } catch(e){
+    showMsg(e.message || 'Download suru korte parini.', false);
+  } finally { btn.disabled = false; btn.textContent = '⬇️ Download'; }
+}
+async function loadFiles(){
+  const box = $('#filesList');
+  try {
+    const d = await api('/api/jobs');
+    box.textContent = '';
+    if (!d.files || !d.files.length){
+      const p = document.createElement('p'); p.className = 'hint';
+      p.textContent = 'এখনো কোনো video download করা হয়নি। উপরে link দিয়ে Download চাপো।';
+      box.appendChild(p); return;
+    }
+    for (const f of d.files){
+      const item = document.createElement('div'); item.className = 'fileitem';
+      const mid = document.createElement('div'); mid.className = 'fname';
+      const b = document.createElement('b'); b.textContent = f.name; b.title = f.name;
+      const s = document.createElement('span');
+      s.textContent = fmtSize(f.size) + ' • ' + new Date(f.modified*1000).toLocaleString();
+      mid.appendChild(b); mid.appendChild(s);
+      const a = document.createElement('a'); a.className = 'dlbtn'; a.textContent = '⬇ Save';
+      a.href = '/files/' + encodeURIComponent(f.name); a.setAttribute('download', f.name);
+      const del = document.createElement('button'); del.className = 'delbtn'; del.textContent = '🗑';
+      del.onclick = async () => {
+        if (!confirm('Delete korbo? ' + f.name)) return;
+        try { await api('/api/delete', {method:'POST', body: JSON.stringify({name: f.name})}); loadFiles(); }
+        catch(e){ showMsg('Delete korte parini: ' + e.message, false); }
+      };
+      item.appendChild(mid); item.appendChild(a); item.appendChild(del);
+      box.appendChild(item);
+    }
+  } catch(e){
+    box.textContent = 'List ante parini: ' + e.message;
+  }
+}
+async function loadCookiesStatus(){
+  try {
+    const d = await api('/api/cookies');
+    $('#cookiesStatus').textContent = d.has_cookies ? '✅ Cookies save করা আছে।' : 'Cookies save করা নেই।';
+  } catch(e){}
+}
+$('#probeBtn').onclick = probe;
+$('#downloadBtn').onclick = startDownload;
+$('#refreshFilesBtn').onclick = loadFiles;
+$('#pasteBtn').onclick = async () => {
+  try {
+    const t = await navigator.clipboard.readText();
+    if (t){ urlInput.value = t.trim(); probe(); }
+    else { urlInput.focus(); }
+  } catch(e){ urlInput.focus(); }
+};
+$('#cancelBtn').onclick = async () => {
+  if (!currentJob) return;
+  try { await api('/api/job/' + currentJob + '/cancel', {method:'POST', body:'{}'}); } catch(e){}
+  $('#progText').textContent = 'Bondho kora hocche...';
+};
+$('#saveCookiesBtn').onclick = async () => {
+  const text = $('#cookiesText').value;
+  try {
+    await api('/api/cookies', {method:'POST', body: JSON.stringify({text})});
+    $('#cookiesText').value = '';
+    showMsg('✅ Cookies save hoyeche. Ekhon abar Download try koro.', true);
+    loadCookiesStatus();
+  } catch(e){ showMsg(e.message, false); }
+};
+urlInput.addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); probe(); } });
+loadFiles(); loadCookiesStatus();
+</script>
+</body>
+</html>
