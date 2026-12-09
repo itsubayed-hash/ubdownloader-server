@@ -17,17 +17,22 @@ Port change korte chaile: `PORT=8898 ./run.sh` (default 8898).
 
 ## Phone app (APK)
 
-Installed app: `~/projects/ubdownloader.apk`
-(package `com.antigem.ubdownloader`, source: `~/projects/ubdownloader-app/`).
-App khullei server auto-start hoy — manual `run.sh` lagbe na:
+Installed app: package `com.ub.downloader` v1.0.0
+(source: `~/projects/ubdownloader-app/`, repo `ubdownloader-android`).
+Native app with Home/Downloads/History/Settings tabs and a share sheet
+(title, thumbnail, per-quality sizes, one-tap download). App khullei
+server auto-start hoy — manual `run.sh` lagbe na:
 
 - App prothom e health check kore; server na thakle `su` diye server
   start korte try kore. Prothom bar KernelSU (com.rifsxd.ksunext) te
   **UB Downloader** app ke root Allow korte hobe, tarpor theke auto.
 - Root Allow na korleo cholbe: AntiGem automation
-  **"UB Downloader watchdog"** (`aut_2552bb350001PuR3b35NeF6w90`)
+  **"UB Downloader watchdog"**
   prottek 1 minute e server down thakle abar chalu kore dey, ar app
   oi somoy porjonto wait kore dashboard load kore.
+- Settings tab er **Update yt-dlp** button diye engine (yt-dlp) update
+  kore server restart kora jay — YouTube/Facebook site change hole
+  download fail korle age eta try korun.
 
 ## Kivabe kaj kore
 
